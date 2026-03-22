@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>صندوق المكافآت</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#010C1E;--gold:#FFD700;--gold2:#FFA500;
+  --cyan:#00E5FF;--green:#00E676;--dim:rgba(255,255,255,.45);--dim2:rgba(255,255,255,.15);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+body{
+  font-family:'Cairo',sans-serif;background:var(--bg);color:#fff;
+  min-height:100vh;display:flex;flex-direction:column;
+  align-items:center;padding:24px 16px 36px;overflow-x:hidden;
+}
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 65% 50% at 25% 25%,rgba(0,60,200,.22),transparent 60%),
+    radial-gradient(ellipse 55% 45% at 78% 72%,rgba(180,100,255,.12),transparent 55%);
+}
+.stars{position:fixed;inset:0;pointer-events:none;}
+.star{position:absolute;border-radius:50%;background:#fff;animation:tw var(--d) var(--dl) infinite;}
+@keyframes tw{0%,100%{opacity:.1}50%{opacity:1}}
+
+.wrap{position:relative;z-index:1;width:100%;max-width:400px;display:flex;flex-direction:column;align-items:center;gap:18px;}
+
+/* رأس */
+.hd{text-align:center;animation:up .5s ease both;}
+@keyframes up{from{opacity:0;transform:translateY(-16px)}to{opacity:1;transform:translateY(0)}}
+.hd-title{font-size:26px;font-weight:900;background:linear-gradient(135deg,var(--gold),#FFFDE7,var(--gold2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hd-sub{font-size:13px;color:var(--dim);margin-top:4px;}
+
+/* صندوق */
+.box-card{
+  width:100%;background:linear-gradient(145deg,rgba(4,16,64,.98),rgba(1,8,24,1));
+  border:2px solid rgba(255,215,0,.3);border-radius:22px;
+  padding:26px 20px;text-align:center;
+  position:relative;overflow:hidden;
+  animation:up .5s .1s ease both;
+}
+.box-card::before{
+  content:'';position:absolute;inset:-2px;border-radius:22px;
+  background:conic-gradient(rgba(255,215,0,.18) 0deg,transparent 80deg,rgba(0,229,255,.08) 180deg,transparent 260deg,rgba(255,215,0,.18) 360deg);
+  animation:rot 5s linear infinite;z-index:0;
+}
+.box-card::after{content:'';position:absolute;inset:2px;border-radius:20px;background:linear-gradient(145deg,rgba(4,16,64,.98),rgba(1,8,24,1));z-index:0;}
+@keyframes rot{to{transform:rotate(360deg)}}
+.box-card > *{position:relative;z-index:1;}
+
+/* أيقونة الصندوق */
+.box-ic{
+  width:110px;height:110px;margin:0 auto 14px;
+  border-radius:22px;
+  background:linear-gradient(145deg,rgba(255,215,0,.15),rgba(255,165,0,.06));
+  border:2px solid rgba(255,215,0,.4);
+  display:flex;align-items:center;justify-content:center;
+  font-size:58px;cursor:pointer;
+  box-shadow:0 0 30px rgba(255,215,0,.25);
+  animation:float 2.5s ease-in-out infinite;
+  transition:transform .2s,box-shadow .2s;
+}
+.box-ic:hover{transform:scale(1.08)!important;box-shadow:0 0 55px rgba(255,215,0,.5)!important;animation:none;}
+.box-ic.pop{animation:boxPop .5s ease forwards!important;}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-10px) rotate(2deg)}}
+@keyframes boxPop{0%{transform:scale(1)}30%{transform:scale(1.28) rotate(-8deg)}65%{transform:scale(.9) rotate(8deg)}100%{transform:scale(1) rotate(0)}}
+
+.box-title{font-size:17px;font-weight:900;color:var(--gold);margin-bottom:5px;}
+.box-desc{font-size:13px;color:var(--dim);line-height:1.8;margin-bottom:16px;}
+
+/* جدول الاحتمالات */
+.chances{display:flex;flex-direction:column;gap:7px;background:rgba(255,255,255,.03);border:1px solid var(--dim2);border-radius:14px;padding:12px;margin-bottom:16px;}
+.cr{display:flex;align-items:center;gap:8px;}
+.cr-ic{font-size:17px;width:24px;text-align:center;flex-shrink:0;}
+.cr-bar{flex:1;height:6px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden;}
+.cr-fill{height:100%;border-radius:3px;width:0%;transition:width 1s ease;}
+.cr-right{min-width:75px;text-align:left;}
+.cr-name{font-size:10px;color:var(--dim);line-height:1;}
+.cr-pct{font-size:12px;font-weight:900;}
+
+/* زر الفتح */
+.btn-open{
+  width:100%;padding:16px;border-radius:16px;border:none;
+  background:linear-gradient(135deg,var(--gold),var(--gold2));
+  color:#010C1E;font-family:'Cairo',sans-serif;font-size:18px;font-weight:900;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;
+  box-shadow:0 0 35px rgba(255,215,0,.4);
+  animation:pulse 2s ease-in-out infinite;
+  position:relative;overflow:hidden;transition:transform .2s;
+}
+.btn-open::before{content:'';position:absolute;top:-50%;left:-70%;width:35%;height:200%;background:rgba(255,255,255,.28);transform:skewX(-20deg);animation:shine 2.8s ease-in-out infinite;}
+@keyframes shine{0%,100%{left:-70%}50%{left:130%}}
+@keyframes pulse{0%,100%{box-shadow:0 0 35px rgba(255,215,0,.4)}50%{box-shadow:0 0 65px rgba(255,215,0,.8)}}
+.btn-open:hover{transform:scale(1.03);animation:none;}
+
+/* شاشة النتيجة */
+.result{
+  display:none;width:100%;
+  background:linear-gradient(145deg,rgba(4,16,64,.98),rgba(1,8,24,1));
+  border-radius:22px;padding:30px 20px;text-align:center;
+  animation:popIn .5s cubic-bezier(.34,1.56,.64,1);
+}
+.result.show{display:block;}
+@keyframes popIn{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+.res-ic{font-size:70px;animation:bounce .6s ease infinite alternate;}
+@keyframes bounce{from{transform:translateY(0)}to{transform:translateY(-12px)}}
+.res-title{font-size:20px;font-weight:900;margin:10px 0 4px;}
+.res-val{font-size:clamp(30px,8vw,50px);font-weight:900;background:linear-gradient(135deg,var(--gold),#FFFDE7,var(--gold2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:6px;}
+.res-rare{display:inline-block;padding:4px 14px;border-radius:20px;font-size:13px;font-weight:900;margin-bottom:16px;}
+.res-desc{font-size:13px;color:var(--dim);line-height:1.9;margin-bottom:20px;}
+
+/* زر الانتقال */
+.btn-go{
+  width:100%;padding:15px;border-radius:16px;border:none;
+  background:linear-gradient(135deg,var(--green),#00A152);
+  color:#010C1E;font-family:'Cairo',sans-serif;font-size:17px;font-weight:900;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;
+  box-shadow:0 0 25px rgba(0,230,118,.35);transition:all .2s;
+}
+.btn-go:hover{transform:scale(1.03);}
+
+/* زر تجاهل */
+.btn-skip{
+  width:100%;padding:13px;border-radius:16px;
+  background:rgba(255,255,255,.04);border:1.5px solid var(--dim2);
+  color:var(--dim);font-family:'Cairo',sans-serif;font-size:14px;font-weight:700;
+  cursor:pointer;transition:all .2s;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  animation:up .5s .25s ease both;
+}
+.btn-skip:hover{background:rgba(255,255,255,.09);color:#fff;}
+
+/* كونفيتي */
+.cf{position:fixed;pointer-events:none;z-index:999;animation:fall linear forwards;}
+@keyframes fall{from{opacity:1;transform:translateY(-10px) rotate(0)}to{opacity:0;transform:translateY(105vh) rotate(720deg)}}
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+
+<div class="wrap">
+
+  <!-- رأس -->
+  <div class="hd">
+    <div class="hd-title">🎁 صندوق المكافآت</div>
+    <div class="hd-sub">افتح الصندوق واحصل على مكافأة عشوائية!</div>
+  </div>
+
+  <!-- الصندوق -->
+  <div class="box-card" id="box-card">
+    <div class="box-ic" id="box-ic" onclick="openBox()">🎁</div>
+    <div class="box-title">اضغط لفتح الصندوق!</div>
+    <div class="box-desc">مكافأة عشوائية حسب النسب أدناه</div>
+
+    <!-- جدول الاحتمالات -->
+    <div class="chances" id="chances"></div>
+
+    <button class="btn-open" onclick="openBox()">
+      🎁 افتح الصندوق الآن!
+    </button>
+  </div>
+
+  <!-- شاشة النتيجة -->
+  <div class="result" id="result">
+    <div class="res-ic" id="res-ic">⭐</div>
+    <div class="res-title">مبروك! حصلت على...</div>
+    <div class="res-val" id="res-val"></div>
+    <div class="res-rare" id="res-rare"></div>
+    <div class="res-desc">تم إضافة المكافأة تلقائياً للعبتك 🎮</div>
+    <!-- ════════════════════════════
+         go: زر الانتقال للعبة
+         الرابط في: const GAME_URL
+    ════════════════════════════ -->
+    <button class="btn-go" id="btn-go-main" onclick="GO()">
+      🎮 انتقل للعبة الآن!
+    </button>
+  </div>
+
+  <!-- ════════════════════════════
+       go: زر التجاهل — نفس الرابط
+  ════════════════════════════ -->
+  <button class="btn-skip" onclick="GO()">
+    ← انتقل للعبة بدون فتح الصندوق
+  </button>
+
+</div>
+
+<script>
+// ════════════════════════════════════════════════
+//
+//   ↓↓↓  ضع رابط لعبتك هنا فقط  ↓↓↓
+//
+const GAME_URL = "go:";
+//
+//   مثال:  const GAME_URL = "millionaire.html";
+//   مثال:  const GAME_URL = "https://موقعك.com/game";
+//
+// ════════════════════════════════════════════════
+
+function GO(){
+  if(!GAME_URL || GAME_URL === "go:") return; // لم يُضَف رابط بعد
+  window.location.href = GAME_URL;
+}
+
+// ════════════════════════════════════════════════
+//  جدول المكافآت والنسب — عدّلها كما تريد
+// ════════════════════════════════════════════════
+const PRIZES = [
+  { ic:'⭐', name:'1000 نجمة', val:'1000 ⭐', color:'#CE93D8', rare:'أسطوري 👑',  pct:1,  bar:'linear-gradient(90deg,#CE93D8,#9C27B0)', reward:{stars:1000} },
+  { ic:'🛡️', name:'درع',       val:'درع × 1',  color:'#00E676', rare:'نادر جداً 💎',pct:4,  bar:'linear-gradient(90deg,#00E676,#00796B)', reward:{shield:1} },
+  { ic:'💣', name:'قنبلة وقت', val:'قنبلة × 1',color:'#FF5722', rare:'نادر 🔥',    pct:5,  bar:'linear-gradient(90deg,#FF5722,#BF360C)', reward:{timeBomb:1} },
+  { ic:'×2', name:'مضاعف',     val:'مضاعف × 1',color:'#FFD700', rare:'نادر 🔥',    pct:5,  bar:'linear-gradient(90deg,#FFD700,#FFA000)', reward:{doubleQ:1} },
+  { ic:'🔮', name:'كرة سحرية', val:'كرة × 1',  color:'#BA68C8', rare:'غير شائع ✨',pct:8,  bar:'linear-gradient(90deg,#BA68C8,#7B1FA2)', reward:{crystal:1} },
+  { ic:'✂️', name:'50:50',      val:'50:50 × 1',color:'#FF8A65', rare:'شائع 📦',    pct:12, bar:'linear-gradient(90deg,#FF8A65,#E64A19)', reward:{extra50:1} },
+  { ic:'⭐', name:'100 نجمة',  val:'100 ⭐',   color:'#FFD700', rare:'شائع 📦',    pct:10, bar:'linear-gradient(90deg,#FFD700,#FFA000)', reward:{stars:100} },
+  { ic:'⭐', name:'50 نجمة',   val:'50 ⭐',    color:'#FFF176', rare:'عادي 📫',    pct:25, bar:'linear-gradient(90deg,#FFF176,#F9A825)', reward:{stars:50} },
+  { ic:'⭐', name:'25 نجمة',   val:'25 ⭐',    color:'rgba(255,255,255,.4)', rare:'عادي 📫', pct:30, bar:'linear-gradient(90deg,rgba(255,255,255,.4),rgba(255,255,255,.15))', reward:{stars:25} },
+];
+
+// ════════════════════════════════════════════════
+//  حفظ المكافأة في localStorage (مفتاح لعبتك: mq7)
+// ════════════════════════════════════════════════
+function saveReward(prize){
+  try{
+    const data = JSON.parse(localStorage.getItem('mq7') || '{}');
+    data.shopExtras = data.shopExtras || {};
+    const r = prize.reward;
+    if(r.stars)    data.totalStars = (data.totalStars||0) + r.stars;
+    if(r.shield)   data.shopExtras.shield   = (data.shopExtras.shield||0)   + 1;
+    if(r.timeBomb) data.shopExtras.timeBomb = (data.shopExtras.timeBomb||0) + 1;
+    if(r.doubleQ)  data.shopExtras.doubleQ  = (data.shopExtras.doubleQ||0)  + 1;
+    if(r.crystal)  data.shopExtras.crystal  = (data.shopExtras.crystal||0)  + 1;
+    if(r.extra50)  data.shopExtras.extra50  = (data.shopExtras.extra50||0)  + 1;
+    localStorage.setItem('mq7', JSON.stringify(data));
+  }catch(e){}
+}
+
+// ════ اختيار المكافأة بالنسب ════
+function pickPrize(){
+  const r = Math.random() * 100;
+  let c = 0;
+  for(const p of PRIZES){ c += p.pct; if(r < c) return p; }
+  return PRIZES[PRIZES.length-1];
+}
+
+// ════ كونفيتي ════
+function confetti(color){
+  const cols=[color,'#FFD700','#fff','#00E5FF'];
+  for(let i=0;i<80;i++){
+    const el=document.createElement('div');el.className='cf';
+    const s=5+Math.random()*9;
+    el.style.cssText=`left:${Math.random()*100}vw;top:-20px;background:${cols[Math.floor(Math.random()*cols.length)]};width:${s}px;height:${s}px;border-radius:${Math.random()>.5?'50%':'2px'};animation-duration:${1.8+Math.random()*2.5}s;animation-delay:${Math.random()*.5}s;`;
+    document.body.appendChild(el);
+    setTimeout(()=>el.remove(),4500);
+  }
+}
+
+// ════ فتح الصندوق ════
+let opening = false;
+function openBox(){
+  if(opening) return;
+  opening = true;
+
+  // انيميشن الصندوق
+  const ic = document.getElementById('box-ic');
+  ic.classList.add('pop');
+  setTimeout(()=>ic.classList.remove('pop'), 500);
+
+  // تشويق قصير
+  setTimeout(()=>{
+    const prize = pickPrize();
+    saveReward(prize);
+    showResult(prize);
+    opening = false;
+  }, 600);
+}
+
+// ════ عرض النتيجة والانتقال التلقائي ════
+function showResult(prize){
+  document.getElementById('box-card').style.display = 'none';
+
+  document.getElementById('res-ic').textContent  = prize.ic;
+  document.getElementById('res-val').textContent = prize.val;
+
+  const rare = document.getElementById('res-rare');
+  rare.textContent       = prize.rare;
+  rare.style.background  = prize.color + '22';
+  rare.style.border      = '1px solid ' + prize.color + '55';
+  rare.style.color       = prize.color;
+
+  document.getElementById('result').classList.add('show');
+  confetti(prize.color);
+
+  // عداد تنازلي مرئي قبل الانتقال
+  let count = 2;
+  const btn = document.getElementById('btn-go-main');
+  if(btn) btn.textContent = '🎮 ينتقل للعبة خلال ' + count + 'ث...';
+
+  const iv = setInterval(()=>{
+    count--;
+    if(btn) btn.textContent = count > 0 ? '🎮 ينتقل للعبة خلال ' + count + 'ث...' : '🎮 انتقل للعبة!';
+    if(count <= 0){
+      clearInterval(iv);
+      GO();
+    }
+  }, 1000);
+}
+
+// ════ بناء جدول الاحتمالات ════
+function buildTable(){
+  const el = document.getElementById('chances');
+  el.innerHTML = PRIZES.map(p=>`
+    <div class="cr">
+      <div class="cr-ic">${p.ic}</div>
+      <div class="cr-bar"><div class="cr-fill" style="background:${p.bar}" data-w="${p.pct}"></div></div>
+      <div class="cr-right">
+        <div class="cr-name">${p.name}</div>
+        <div class="cr-pct" style="color:${p.color}">${p.pct}%</div>
+      </div>
+    </div>`).join('');
+  setTimeout(()=>{
+    document.querySelectorAll('.cr-fill').forEach(b=>{ b.style.width = b.dataset.w + '%'; });
+  }, 300);
+}
+
+// ════ نجوم الخلفية ════
+(function(){
+  const c = document.getElementById('stars');
+  for(let i=0;i<100;i++){
+    const s=document.createElement('div');s.className='star';
+    const z=Math.random()*2.5+.4;
+    s.style.cssText=`width:${z}px;height:${z}px;left:${Math.random()*100}%;top:${Math.random()*100}%;--d:${2+Math.random()*4}s;--dl:${Math.random()*6}s;`;
+    c.appendChild(s);
+  }
+  buildTable();
+})();
+</script>
+</body>
+</html>
